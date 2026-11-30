@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProofEngine — Multi-Agent Content Engine</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: #F4F4F5;
+      color: #111111;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      padding-bottom: 40px;
+    }
+    .hidden { display: none !important; }
+
+    /* Header */
+    header {
+      background: #FFFFFF;
+      border-bottom: 1px solid #E4E4E7;
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .header-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 36px; height: 36px;
+      background: #111111; color: #FFFFFF;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 14px;
+    }
+    .brand h1 { font-size: 16px; font-weight: 700; color: #111111; }
+    .brand p { font-size: 12px; color: #71717A; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #F4F4F5; color: #3F3F46;
+      padding: 6px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 600;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #10B981; }
+
+    /* Layout */
+    main {
+      max-width: 1080px;
+      margin: 24px auto 0;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    @media (min-width: 900px) {
+      main { grid-template-columns: 5fr 7fr; align-items: start; }
+    }
+
+    /* Cards */
+    .card {
+      background: #FFFFFF;
+      border: 1px solid #E4E4E7;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .card-title { font-size: 15px; font-weight: 700; color: #111111; }
+    .link-btn {
+      background: none; border: none; color: #52525B;
+      font-size: 12px; text-decoration: underline; cursor: pointer;
+    }
+
+    /* Mode Toggle */
+    .mode-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #F4F4F5;
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      gap: 4px;
+    }
+    .mode-btn {
+      padding: 8px;
+      border: none;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      background: transparent;
+      color: #52525B;
+    }
+    .mode-btn.active {
+      background: #FFFFFF;
+      color: #111111;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+
+    /* Form Controls */
+    .field { margin-bottom: 16px; }
+    label {
+      display: block; font-size: 12px; font-weight: 600;
+      color: #52525B; margin-bottom: 6px;
+    }
+    input[type="url"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #FAFAFA;
+      border: 1px solid #E4E4E7;
+      border-radius: 10px;
+      color: #111111;
+      outline: none;
+    }
+    input[type="url"]:focus, select:focus, textarea:focus {
+      border-color: #111111;
+      background: #FFFFFF;
+    }
+    textarea { resize: vertical; min-height: 150px; }
+
+    /* Audio Upload Box */
+    .upload-box {
+      border: 1.5px dashed #D4D4D8;
+      background: #FAFAFA;
+      border-radius: 12px;
+      padding: 24px 16px;
+      text-align: center;
+      cursor: pointer;
+      display: block;
+    }
+    .upload-box:hover { border-color: #111111; background: #FFFFFF; }
+    .upload-title { font-size: 13px; font-weight: 600; color: #111111; }
+    .upload-sub { font-size: 12px; color: #71717A; margin-top: 4px; }
+    .file-pill {
+      margin-top: 12px;
+      display: inline-block;
+      background: #111111;
+      color: #FFFFFF;
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-weight: 500;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 13px 16px;
+      background: #111111;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .primary-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Status Tracker */
+    .status-box {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid #F4F4F5;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .step-idle { color: #A1A1AA; }
+    .step-active { color: #111111; font-weight: 600; }
+    .step-done { color: #059669; font-weight: 500; }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      border: 1px dashed #D4D4D8;
+    }
+    .empty-state h3 { font-size: 15px; color: #111111; margin-bottom: 6px; }
+    .empty-state p { font-size: 13px; color: #71717A; max-width: 340px; margin: 0 auto; }
+
+    /* QA Critic Dark Card */
+    .qa-card {
+      background: #111111;
+      color: #FFFFFF;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .qa-top {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+    }
+    .qa-label {
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+      color: #A1A1AA; font-weight: 700;
+    }
+    .qa-verdict { font-size: 13px; color: #E4E4E7; margin-top: 6px; }
+    .qa-score-box { text-align: right; flex-shrink: 0; }
+    .qa-score { font-size: 24px; font-weight: 800; color: #34D399; }
+    .qa-score-sub { font-size: 11px; color: #A1A1AA; }
+    .qa-changes {
+      margin-top: 16px; padding-top: 14px; border-top: 1px solid #27272A;
+    }
+    .qa-changes-title { font-size: 12px; color: #A1A1AA; margin-bottom: 8px; font-weight: 600; }
+    .qa-changes ul { padding-left: 18px; font-size: 12px; color: #D4D4D8; }
+    .qa-changes li { margin-bottom: 6px; }
+
+    /* Tabs & Output */
+    .tabs-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding-bottom: 14px; border-bottom: 1px solid #F4F4F5;
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab-btn {
+      padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      cursor: pointer; border: 1px solid #E4E4E7; background: #FFFFFF; color: #52525B;
+    }
+    .tab-btn.active {
+      background: #111111; color: #FFFFFF; border-color: #111111;
+    }
+    .copy-btn {
+      padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      background: #F4F4F5; color: #111111; border: none; cursor: pointer;
+    }
+    .asset-display { margin-top: 18px; font-size: 14px; color: #27272A; }
+    pre { white-space: pre-wrap; font-family: inherit; line-height: 1.6; }
+    .tweet-card, .nl-meta {
+      background: #FAFAFA; border: 1px solid #E4E4E7;
+      border-radius: 12px; padding: 14px; margin-bottom: 12px;
+    }
+    .tweet-num { font-size: 11px; font-weight: 700; color: #71717A; margin-bottom: 6px; }
+    .nl-meta { font-size: 13px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="logo">PE</div>
+        <div>
+          <h1>ProofEngine</h1>
+          <p>3-Agent Autonomous Content & Case Study Pipeline</p>
+        </div>
+      </div>
+      <div class="badge"><span class="dot"></span> 3 Agents Active</div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Left Column -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">1. Input Source</h2>
+        <button id="sampleBtn" class="link-btn" onclick="loadSampleTranscript()">Load sample call</button>
+      </div>
+
+      <div class="field">
+        <label>Make.com Webhook URL (leave blank for Demo Mode)</label>
+        <input id="webhookUrl" type="url" placeholder="https://hook.eu2.make.com/..." />
+      </div>
+
+      <div class="field">
+        <label>Brand Voice</label>
+        <select id="tone">
+          <option value="Direct, conversational, zero-fluff founder voice">Direct & Conversational (Founder)</option>
+          <option value="Analytical, metric-driven B2B executive">Analytical & Executive (B2B)</option>
+          <option value="Warm, story-driven community builder">Story-Driven & Warm</option>
+        </select>
+      </div>
+
+      <!-- Input Type Toggle -->
+      <div class="mode-toggle">
+        <button id="modeTextBtn" class="mode-btn active" onclick="setInputMode('text')">Paste Transcript</button>
+        <button id="modeAudioBtn" class="mode-btn" onclick="setInputMode('audio')">Upload Audio</button>
+      </div>
+
+      <!-- Text Input -->
+      <div id="textInputGroup" class="field">
+        <label>Raw Call Transcript, Podcast Notes, or Client Win</label>
+        <textarea id="transcript" placeholder="Paste raw call notes, client feedback, or project outcomes here..."></textarea>
+      </div>
+
+      <!-- Audio Input -->
+      <div id="audioInputGroup" class="field hidden">
+        <label>Voice Note, Client Call, or Podcast Clip</label>
+        <label class="upload-box" for="audioFile">
+          <div class="upload-title">Tap to select an audio file</div>
+          <div class="upload-sub">MP3, WAV, M4A, or OGG (under 4MB recommended)</div>
+          <div id="filePill" class="file-pill hidden"></div>
+        </label>
+        <input id="audioFile" type="file" accept="audio/*" class="hidden" onchange="handleAudioSelect(event)" />
+      </div>
+
+      <button id="runBtn" class="primary-btn" onclick="runPipeline()">Run 3-Agent Pipeline</button>
+
+      <div id="statusBox" class="status-box hidden">
+        <div id="step1" class="step-idle">○ Agent 1: Extracting metrics & proof...</div>
+        <div id="step2" class="step-idle">○ Agent 2: Drafting 4 content formats...</div>
+        <div id="step3" class="step-idle">○ Agent 3: Running brand-voice QA audit...</div>
+      </div>
+    </section>
+
+    <!-- Right Column -->
+    <section>
+      <div id="emptyState" class="card empty-state">
+        <h3>No assets generated yet</h3>
+        <p>Paste a transcript or upload an audio clip, then hit <strong>Run 3-Agent Pipeline</strong> to test Demo Mode or run it live via Make.com.</p>
+      </div>
+
+      <div id="resultsContainer" class="hidden">
+        <div class="qa-card">
+          <div class="qa-top">
+            <div>
+              <div class="qa-label">Agent 3 · Brand-Voice QA Critic</div>
+              <p id="qaVerdict" class="qa-verdict"></p>
+            </div>
+            <div class="qa-score-box">
+              <div id="qaScore" class="qa-score">9.4/10</div>
+              <div class="qa-score-sub">QA Score</div>
+            </div>
+          </div>
+          <div class="qa-changes">
+            <div class="qa-changes-title">Autonomous Edits Made:</div>
+            <ul id="qaChangelog"></ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="tabs-bar">
+            <div class="tabs">
+              <button onclick="switchTab('case_study')" id="tab-case_study" class="tab-btn active">Case Study</button>
+              <button onclick="switchTab('linkedin_post')" id="tab-linkedin_post" class="tab-btn">LinkedIn</button>
+              <button onclick="switchTab('x_thread')" id="tab-x_thread" class="tab-btn">X Thread</button>
+              <button onclick="switchTab('newsletter')" id="tab-newsletter" class="tab-btn">Newsletter</button>
+            </div>
+            <button onclick="copyActiveAsset()" id="copyBtn" class="copy-btn">Copy Asset</button>
+          </div>
+          <div id="assetDisplay" class="asset-display"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let currentData = null;
+    let activeTab = 'case_study';
+    let inputMode = 'text';
+    let selectedAudio = null; // { name, mimeType, base64 }
+
+    function setInputMode(mode) {
+      inputMode = mode;
+      document.getElementById('modeTextBtn').className = mode === 'text' ? 'mode-btn active' : 'mode-btn';
+      document.getElementById('modeAudioBtn').className = mode === 'audio' ? 'mode-btn active' : 'mode-btn';
+      document.getElementById('textInputGroup').classList.toggle('hidden', mode !== 'text');
+      document.getElementById('audioInputGroup').classList.toggle('hidden', mode !== 'audio');
+      document.getElementById('sampleBtn').classList.toggle('hidden', mode !== 'text');
+    }
+
+    function handleAudioSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+      const pill = document.getElementById('filePill');
+      pill.innerText = file.name + " (" + sizeMB + " MB)";
+      pill.classList.remove('hidden');
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const base64Data = e.target.result.split(',')[1];
+        selectedAudio = {
+          name: file.name,
+          mimeType: file.type || 'audio/mp3',
+          base64: base64Data
+        };
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function loadSampleTranscript() {
+      document.getElementById('transcript').value =
+        "Client Call Notes — Apex Web3 Studio (Nov 2026):\n" +
+        "Before working with us, their marketing team of 2 was spending 18 hours every week manually clipping podcasts, writing LinkedIn posts, and sending client follow-ups. Because they were burned out, they went 3 weeks without posting and missed 4 warm inbound leads.\n" +
+        "We built an automated content & lead pipeline in 5 days. In the first month, it repurposed 20 content pieces per week, generated 30 qualified leads in minutes, and cut manual ops time by 16 hours/week.\n" +
+        "Client quote from Maya (Head of Growth): 'Honestly, I thought AI content would sound robotic, but our replies actually went up 40% because we finally showed up consistently.'";
+    }
+
+    function setStepStatus(stepNum, state) {
+      const el = document.getElementById('step' + stepNum);
+      const step1Label = inputMode === 'audio'
+        ? "Agent 1: Listening to audio & extracting proof..."
+        : "Agent 1: Extracting metrics & proof...";
+      const labels = [
+        step1Label,
+        "Agent 2: Drafting 4 content formats...",
+        "Agent 3: Running brand-voice QA audit..."
+      ];
+      if (state === 'active') {
+        el.className = "step-active";
+        el.innerText = "● " + labels[stepNum - 1];
+      } else if (state === 'done') {
+        el.className = "step-done";
+        el.innerText = "✓ " + labels[stepNum - 1].replace('...', ' complete');
+      }
+    }
+
+    async function runPipeline() {
+      const transcript = document.getElementById('transcript').value.trim();
+      const tone = document.getElementById('tone').value;
+      const webhookUrl = document.getElementById('webhookUrl').value.trim();
+
+      if (inputMode === 'text' && !transcript) {
+        alert("Tap 'Load sample call' or paste a transcript first.");
+        return;
+      }
+      if (inputMode === 'audio' && !selectedAudio) {
+        alert("Please select an audio file first.");
+        return;
+      }
+
+      const btn = document.getElementById('runBtn');
+      const statusBox = document.getElementById('statusBox');
+      btn.disabled = true;
+      btn.innerText = "Agents Running...";
+      statusBox.classList.remove('hidden');
+      setStepStatus(1, 'active');
+
+      // Live Mode (Make.com Webhook)
+      if (webhookUrl) {
+        const payload = inputMode === 'audio'
+          ? {
+              input_type: 'audio',
+              tone,
+              audio_filename: selectedAudio.name,
+              audio_mime_type: selectedAudio.mimeType,
+              audio_base64: selectedAudio.base64
+            }
+          : {
+              input_type: 'text',
+              tone,
+              transcript
+            };
+
+        try {
+          setTimeout(() => { setStepStatus(1, 'done'); setStepStatus(2, 'active'); }, 4000);
+          setTimeout(() => { setStepStatus(2, 'done'); setStepStatus(3, 'active'); }, 9000);
+
+          const res = await fetch(webhookUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error("Webhook error: " + res.status);
+          const data = await res.json();
+          setStepStatus(1, 'done'); setStepStatus(2, 'done'); setStepStatus(3, 'done');
+          renderResults(data);
+        } catch (err) {
+          alert("Could not reach Make.com webhook.\nError: " + err.message);
+        } finally {
+          btn.disabled = false;
+          btn.innerText = "Run 3-Agent Pipeline";
+        }
+        return;
+      }
+
+      // Demo Mode
+      setTimeout(() => { setStepStatus(1, 'done'); setStepStatus(2, 'active'); }, 800);
+      setTimeout(() => { setStepStatus(2, 'done'); setStepStatus(3, 'active'); }, 1600);
+      setTimeout(() => {
+        setStepStatus(3, 'done');
+        renderResults(getMockResponse());
+        btn.disabled = false;
+        btn.innerText = "Run 3-Agent Pipeline";
+      }, 2400);
+    }
+
+    function renderResults(data) {
+      currentData = data;
+      document.getElementById('emptyState').classList.add('hidden');
+      document.getElementById('resultsContainer').classList.remove('hidden');
+      document.getElementById('qaScore').innerText = data.qa_score + "/10";
+      document.getElementById('qaVerdict').innerText = data.qa_verdict;
+      document.getElementById('qaChangelog').innerHTML = data.changelog.map(i => "<li>" + i + "</li>").join('');
+      switchTab('case_study');
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      ['case_study', 'linkedin_post', 'x_thread', 'newsletter'].forEach(t => {
+        document.getElementById('tab-' + t).className = t === tab ? 'tab-btn active' : 'tab-btn';
+      });
+
+      const display = document.getElementById('assetDisplay');
+      const assets = currentData.final_assets;
+
+      if (tab === 'x_thread') {
+        display.innerHTML = assets.x_thread.map((tweet, i) =>
+          '<div class="tweet-card"><div class="tweet-num">TWEET ' + (i + 1) + ' / ' + assets.x_thread.length + '</div><pre>' + tweet + '</pre></div>'
+        ).join('');
+      } else if (tab === 'newsletter') {
+        const nl = assets.newsletter;
+        display.innerHTML =
+          '<div class="nl-meta"><div><strong>Subject:</strong> ' + nl.subject_line + '</div><div style="margin-top:4px;"><strong>Preview:</strong> ' + nl.preview_text + '</div></div><pre>' + nl.body + '</pre>';
+      } else {
+        display.innerHTML = '<pre>' + assets[tab] + '</pre>';
+      }
+    }
+
+    function copyActiveAsset() {
+      if (!currentData) return;
+      const assets = currentData.final_assets;
+      let text = '';
+      if (activeTab === 'x_thread') text = assets.x_thread.join('\n\n---\n\n');
+      else if (activeTab === 'newsletter') text = "Subject: " + assets.newsletter.subject_line + "\nPreview: " + assets.newsletter.preview_text + "\n\n" + assets.newsletter.body;
+      else text = assets[activeTab];
+
+      if (navigator.clipboard) navigator.clipboard.writeText(text);
+      const btn = document.getElementById('copyBtn');
+      btn.innerText = 'Copied!';
+      setTimeout(() => btn.innerText = 'Copy Asset', 1500);
+    }
+
+    function getMockResponse() {
+      return {
+        qa_score: 9.4,
+        qa_verdict: "Tightened hooks across all 4 formats, stripped generic AI transitions, and anchored every claim in Apex Studio's exact 16-hour savings.",
+        changelog: [
+          "Removed 'In today's fast-paced digital landscape' from the LinkedIn opener and led directly with the 18-hour bottleneck.",
+          "Shortened Tweet 1 by 35% so the core m
