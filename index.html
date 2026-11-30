@@ -532,10 +532,32 @@
       setTimeout(() => btn.innerText = 'Copy Asset', 1500);
     }
 
-    function getMockResponse() {
+        function getMockResponse() {
       return {
         qa_score: 9.4,
         qa_verdict: "Tightened hooks across all 4 formats, stripped generic AI transitions, and anchored every claim in Apex Studio's exact 16-hour savings.",
         changelog: [
-          "Removed 'In today's fast-paced digital landscape' from the LinkedIn opener and led directly with the 18-hour bottleneck.",
-          "Shortened Tweet 1 by 35% so the core m
+          "Removed generic filler from the LinkedIn opener and led directly with the 18-hour bottleneck.",
+          "Shortened Tweet 1 by 35% so the core metric lands above the fold.",
+          "Rewrote the Newsletter sign-off to sound like a human founder note."
+        ],
+        final_assets: {
+          case_study: "HOW APEX WEB3 STUDIO RECLAIMED 16 HOURS A WEEK\n\nTHE BOTTLENECK\nA 2-person marketing team was spending 18 hours/week manually clipping podcasts and chasing follow-ups.\n\nTHE RESULTS (FIRST 30 DAYS)\n• 20 content pieces repurposed per week\n• 30 qualified leads generated in minutes\n• 16 hours/week saved\n• 40% increase in inbound replies",
+          linkedin_post: "Most teams don't have a content problem. They have a bottleneck problem.\n\nLast month, a 2-person team was losing 18 hours/week to manual content ops.\n\nWe spent 5 days building an automated pipeline. 30 days later:\n→ 20 assets repurposed/week\n→ 30 qualified leads in minutes\n→ 16 hours/week saved\n→ Replies up 40%",
+          x_thread: [
+            "A 2-person team was losing 18 hours/week to manual content ops. Here's how a 5-day automation build gave them back 16 hours/week 🧵",
+            "1/ When they burned out and went dark for 3 weeks, 4 warm inbound leads quietly disappeared.",
+            "2/ We built a 3-agent pipeline: raw call notes go in → finished Case Study, LinkedIn, X Thread, and Newsletter come out.",
+            "3/ Month 1 results: 20 pieces/week, 30 leads in minutes, 16 hours/week saved, and +40% replies."
+          ],
+          newsletter: {
+            subject_line: "How a 2-person team got 16 hours a week back",
+            preview_text: "They didn't hire anyone—they just stopped formatting content by hand.",
+            body: "Hey there,\n\nA 2-person team was spending 18 hours every week manually repurposing podcasts and chasing leads.\n\nWe replaced that manual grind with a 3-agent automation pipeline. In 30 days, they saved 16 hours/week and boosted replies by 40%.\n\nFix the workflow first. Consistency follows.\n\nTalk soon,\nStephanie"
+          }
+        }
+      };
+    }
+  </script>
+</body>
+</html>
