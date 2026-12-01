@@ -266,10 +266,16 @@
         <button id="sampleBtn" class="link-btn" onclick="loadSampleTranscript()">Load sample call</button>
       </div>
 
-      <div class="field">
-        <label>Make.com Webhook URL (leave blank for Demo Mode)</label>
-        <input id="webhookUrl" type="url" placeholder="https://hook.eu2.make.com/..." />
-      </div>
+      <details style="margin-bottom: 16px; font-size: 13px; color: #666;">
+  <summary style="cursor: pointer; user-select: none; font-weight: 500;">
+    ⚙️ Advanced: Webhook Settings
+  </summary>
+  <div class="field" style="margin-top: 10px; margin-bottom: 0;">
+    <label>Make.com Webhook URL (clear to test Demo Mode)</label>
+    <input id="webhookUrl" type="url" value="https://hook.us2.make.com/uuhu5qw5pm7j8052vii4bxq" placeholder="https://hook.us2.make.com/..." />
+  </div>
+</details>
+
 
       <div class="field">
         <label>Brand Voice</label>
