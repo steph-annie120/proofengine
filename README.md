@@ -78,6 +78,24 @@ ProofEngine pairs a lightweight, zero-dependency HTML/JS frontend with a dual-br
 * Automated meeting ingestion via Zoom and Google Meet webhooks.
 * Custom brand-voice fine-tuning from historical company newsletters and blog posts.
 
+---
+
+## Hackathon Disclosure & Build Timeline
+
+In the interest of full transparency for hackathon judges, the initial concept and early Make.com workflow prototyping for ProofEngine began prior to December 1, 2026.
+
+All major product features, frontend engineering, and multimodal upgrades in this repository were built and committed during the official hackathon window (December 1–7, 2026), including:
+
+* **Standalone Web Frontend (`index.html`):** Full UI, responsive layout, and live webhook integration.
+* **In-Browser Voice Recorder:** Direct microphone capture and Base64 multimodal audio routing.
+* **Custom Brand Voice:** Dynamic tone control allowing users to define any custom voice profile on the fly.
+* **One-Click `.md` Export:** Bundled Markdown download for all four generated assets and QA telemetry.
+* **Local Campaign History:** Client-side `localStorage` caching for reloading recent runs.
+* **End-to-End QA & Architecture Polish:** Dual-branch routing refinements, strict formatting enforcement, and full documentation.
+
+
+---
+
 
 ## Author
 
@@ -85,6 +103,9 @@ ProofEngine pairs a lightweight, zero-dependency HTML/JS frontend with a dual-br
 Communications, Content Lead & AI Automation Specialist  
 * GitHub: [@steph-annie120](https://github.com/steph-annie120)
 * LinkedIn: [Stephanie E. Ogbonna](https://www.linkedin.com/in/stephanie-e-ogbonna-056766169)
+
+
+---
 
 ## License
 
