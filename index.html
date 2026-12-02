@@ -307,6 +307,18 @@
           <div id="filePill" class="file-pill hidden"></div>
         </label>
         <input id="audioFile" type="file" accept="audio/*" class="hidden" onchange="handleAudioSelect(event)" />
+       <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 8px;">
+    <button
+      id="recordBtn"
+      type="button"
+      onclick="toggleVoiceRecording()"
+      style="width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; color: #111; font-weight: 600; cursor: pointer;"
+    >
+      🎙️ Or Record Live Voice Note
+    </button>
+    <audio id="audioPreview" controls class="hidden" style="width: 100%; height: 36px;"></audio>
+       </div>
+        
       </div>
 
       <button id="runBtn" class="primary-btn" onclick="runPipeline()">Run 3-Agent Pipeline</button>
@@ -394,7 +406,78 @@
       };
       reader.readAsDataURL(file);
     }
+let mediaRecorder = null;
+let audioChunks = [];
+let recordTimer = null;
+let recordSeconds = 0;
 
+async function toggleVoiceRecording() {
+  const btn = document.getElementById('recordBtn');
+  const preview = document.getElementById('audioPreview');
+
+  // Stop recording if already active
+  if (mediaRecorder && mediaRecorder.state === 'recording') {
+    mediaRecorder.stop();
+    clearInterval(recordTimer);
+    btn.innerText = '🎙️ Record Again';
+    btn.style.background = '#fff';
+    btn.style.color = '#111';
+    return;
+  }
+
+  // Start new recording
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    audioChunks = [];
+    recordSeconds = 0;
+
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.ondataavailable = (e) => {
+      if (e.data.size > 0) audioChunks.push(e.data);
+    };
+
+    mediaRecorder.onstop = () => {
+      stream.getTracks().forEach((track) => track.stop());
+      const rawMime = mediaRecorder.mimeType || 'audio/webm';
+      const cleanMime = rawMime.split(';')[0]; // Keeps Gemini MIME type clean
+      const blob = new Blob(audioChunks, { type: cleanMime });
+
+      // Show playback preview
+      preview.src = URL.createObjectURL(blob);
+      preview.classList.remove('hidden');
+
+      // Update file pill
+      const sizeMB = (blob.size / (1024 * 1024)).toFixed(2);
+      const pill = document.getElementById('filePill');
+      pill.innerText = `live-voice-note.${cleanMime.split('/')[1] || 'webm'} (${sizeMB} MB)`;
+      pill.classList.remove('hidden');
+
+      // Encode to Base64 for Make.com webhook
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        selectedAudio = {
+          name: `live-voice-note.${cleanMime.split('/')[1] || 'webm'}`,
+          mimeType: cleanMime,
+          base64: e.target.result.split(',')[1]
+        };
+      };
+      reader.readAsDataURL(blob);
+    };
+
+    mediaRecorder.start();
+    btn.style.background = '#dc2626';
+    btn.style.color = '#fff';
+    btn.innerText = '⏹️ Stop Recording (0s)';
+
+    recordTimer = setInterval(() => {
+      recordSeconds++;
+      btn.innerText = `⏹️ Stop Recording (${recordSeconds}s)`;
+    }, 1000);
+  } catch (err) {
+    alert('Microphone access denied or unavailable in this browser.');
+  }
+    }
+    
     function loadSampleTranscript() {
       document.getElementById('transcript').value =
         "Client Call Notes — Apex Web3 Studio (Nov 2026):\n" +
