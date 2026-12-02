@@ -364,11 +364,20 @@
               <button onclick="switchTab('newsletter')" id="tab-newsletter" class="tab-btn">Newsletter</button>
             </div>
             <button onclick="copyActiveAsset()" id="copyBtn" class="copy-btn">Copy Asset</button>
+          <button onclick="downloadAllMarkdown()" style="padding: 6px 12px; border: 1px solid #111; border-radius: 6px; background: #111; color: #fff; font-size: 12px; font-weight: 600; cursor: pointer; margin-left: 6px;">Export .md</button>
+            
           </div>
           <div id="assetDisplay" class="asset-display"></div>
         </div>
       </div>
-    </section>
+   </section>
+    <div id="historyCard" class="card hidden" style="margin-top: 16px;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+    <strong style="font-size: 14px;">Recent Campaigns (Saved Locally)</strong>
+    <button onclick="clearRunHistory()" style="background: none; border: none; color: #6b7280; font-size: 12px; cursor: pointer; text-decoration: underline;">Clear</button>
+  </div>
+  <div id="historyList" style="display: flex; flex-direction: column; gap: 8px;"></div>
+    </div>
   </main>
 
   <script>
@@ -575,16 +584,18 @@ async function toggleVoiceRecording() {
       }, 2400);
     }
 
-    function renderResults(data) {
+    function renderResults(data, skipSave) {
       currentData = data;
       document.getElementById('emptyState').classList.add('hidden');
       document.getElementById('resultsContainer').classList.remove('hidden');
       document.getElementById('qaScore').innerText = data.qa_score + "/10";
       document.getElementById('qaVerdict').innerText = data.qa_verdict;
       document.getElementById('qaChangelog').innerHTML = data.changelog.map(i => "<li>" + i + "</li>").join('');
+      
       switchTab('case_study');
+if (!skipSave) saveRunToHistory(data);
     }
-
+    
     function switchTab(tab) {
       activeTab = tab;
       ['case_study', 'linkedin_post', 'x_thread', 'newsletter'].forEach(t => {
@@ -647,6 +658,86 @@ async function toggleVoiceRecording() {
         }
       };
     }
+    function downloadAllMarkdown() {
+  if (!currentData || !currentData.final_assets) return;
+  const a = currentData.final_assets;
+  const threadText = Array.isArray(a.x_thread) ? a.x_thread.join('\n\n') : a.x_thread;
+  const nl = a.newsletter || {};
+
+  const md = [
+    '# ProofEngine Campaign Assets',
+    `**QA Score:** ${currentData.qa_score || '9.5'}/10 — ${currentData.qa_verdict || ''}`,
+    '---',
+    '## 1. Case Study\n\n' + (a.case_study || ''),
+    '## 2. LinkedIn Post\n\n' + (a.linkedin_post || ''),
+    '## 3. X (Twitter) Thread\n\n' + (threadText || ''),
+    `## 4. Newsletter\n\n**Subject:** ${nl.subject_line || ''}\n**Preview Text:** ${nl.preview_text || ''}\n\n${nl.body || ''}`
+  ].join('\n\n');
+
+  const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'proofengine-assets.md';
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+function saveRunToHistory(data) {
+  try {
+    const history = JSON.parse(localStorage.getItem('proofengine_history') || '[]');
+    const rawTitle = (data.final_assets && data.final_assets.case_study) ? data.final_assets.case_study : 'Generated Campaign';
+    const cleanTitle = rawTitle.replace(/[#*\n]/g, ' ').trim().slice(0, 48) + '...';
+    const timeLabel = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+    history.unshift({
+      id: Date.now(),
+      title: cleanTitle,
+      time: timeLabel,
+      score: data.qa_score || '9.5',
+      data: data
+    });
+
+    localStorage.setItem('proofengine_history', JSON.stringify(history.slice(0, 5)));
+    renderHistoryList();
+  } catch (e) {}
+}
+
+function loadHistoryRun(index) {
+  const history = JSON.parse(localStorage.getItem('proofengine_history') || '[]');
+  if (history[index]) {
+    renderResults(history[index].data, true);
+    document.getElementById('resultsContainer').scrollIntoView({ behavior: 'smooth' });
+  }
+}
+
+function clearRunHistory() {
+  localStorage.removeItem('proofengine_history');
+  renderHistoryList();
+}
+
+function renderHistoryList() {
+  const card = document.getElementById('historyCard');
+  const list = document.getElementById('historyList');
+  if (!card || !list) return;
+
+  const history = JSON.parse(localStorage.getItem('proofengine_history') || '[]');
+  if (history.length === 0) {
+    card.classList.add('hidden');
+    return;
+  }
+
+  card.classList.remove('hidden');
+  list.innerHTML = history.map((item, i) => `
+    <button type="button" onclick="loadHistoryRun(${i})" style="text-align: left; padding: 10px 12px; border: 1px solid #e5e7eb; border-radius: 8px; background: #f9fafb; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+      <span style="font-size: 13px; font-weight: 500; color: #111; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${item.title}</span>
+      <span style="font-size: 11px; color: #059669; font-weight: 600; flex-shrink: 0;">${item.score}/10 · ${item.time}</span>
+    </button>
+  `).join('');
+}
+
+renderHistoryList();
+    
   </script>
 </body>
 </html>
