@@ -77,3 +77,15 @@ ProofEngine pairs a lightweight, zero-dependency HTML/JS frontend with a dual-br
 * Direct one-click publishing integrations for LinkedIn, X, and Beehiiv/Substack.
 * Automated meeting ingestion via Zoom and Google Meet webhooks.
 * Custom brand-voice fine-tuning from historical company newsletters and blog posts.
+
+
+## Author
+
+**Stephanie E. Ogbonna**  
+Communications, Content Lead & AI Automation Specialist  
+* GitHub: [@steph-annie120](https://github.com/steph-annie120)
+* LinkedIn: [Stephanie E. Ogbonna](https://www.linkedin.com/in/stephanie-e-ogbonna-056766169)
+
+## License
+
+This project is licensed under the MIT License.
