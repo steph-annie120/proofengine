@@ -279,11 +279,13 @@
 
       <div class="field">
         <label>Brand Voice</label>
-        <select id="tone">
+        <select id="tone" onchange="toggleCustomTone()">
           <option value="Direct, conversational, zero-fluff founder voice">Direct & Conversational (Founder)</option>
           <option value="Analytical, metric-driven B2B executive">Analytical & Executive (B2B)</option>
           <option value="Warm, story-driven community builder">Story-Driven & Warm</option>
+        <option value="custom">Custom Brand Voice...</option>
         </select>
+        <input id="customTone" type="text" class="hidden" placeholder="e.g., Witty, sharp B2B founder, zero fluff" style="margin-top: 8px; width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px;" />
       </div>
 
       <!-- Input Type Toggle -->
@@ -537,17 +539,18 @@ async function toggleVoiceRecording() {
 
       // Live Mode (Make.com Webhook)
       if (webhookUrl) {
+        const finalTone = tone === 'custom' ? (document.getElementById('customTone').value.trim() || 'Direct and conversational') : tone;
         const payload = inputMode === 'audio'
           ? {
               input_type: 'audio',
-              tone,
+              tone: finalTone,
               audio_filename: selectedAudio.name,
               audio_mime_type: selectedAudio.mimeType,
               audio_base64: selectedAudio.base64
             }
           : {
               input_type: 'text',
-              tone,
+              tone: finalTone,
               transcript
             };
 
@@ -737,7 +740,11 @@ function renderHistoryList() {
 }
 
 renderHistoryList();
-    
+    function toggleCustomTone() {
+  const isCustom = document.getElementById('tone').value === 'custom';
+  document.getElementById('customTone').classList.toggle('hidden', !isCustom);
+    }
+  
   </script>
 </body>
 </html>
