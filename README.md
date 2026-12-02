@@ -33,7 +33,7 @@ ProofEngine pairs a lightweight, zero-dependency HTML/JS frontend with a dual-br
              ├── Agent 3: Brand-Voice QA Critic (Human Rewrite + JSON)──► [503 Error Handler]
              └── Webhook Response (Structured JSON)
 
-![ProofEngine Orchestration Architecture](architecture.png)
+![ProofEngine Orchestration Architecture](https://photos.app.goo.gl/7ZnQ6oCKUGgWEvjR9)
 
 ---
 
