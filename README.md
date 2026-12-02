@@ -10,6 +10,15 @@ Unlike single-prompt AI wrappers that hallucinate metrics and generate robotic c
 
 ---
 
+
+## Key Features
+
+* **In-Browser Voice Recorder:** Record voice notes directly inside the app and send them straight into the multimodal audio pipeline without needing external recording tools.
+* **Custom Brand Voice:** Select a preset tone or type any custom brand voice profile, dynamically passed into the 3-agent workflow to control style, attitude, and pacing.
+* **One-Click `.md` Export:** Download all four generated assets (Case Study, LinkedIn Post, X Thread, and Newsletter) along with the QA score and verdict as a single formatted Markdown file.
+* **Local Campaign History:** Automatically saves your last 5 runs in browser `localStorage` so you can reload past campaigns anytime, even after refreshing the page.
+
+
 ## System Architecture
 
 ProofEngine pairs a lightweight, zero-dependency HTML/JS frontend with a dual-branch Make.com orchestration engine powered by Gemini 2.5 Flash-Lite.
