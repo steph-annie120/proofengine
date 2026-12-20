@@ -1,0 +1,13 @@
+name: CI
+on:
+  workflow_dispatch:
+  pull_request:
+jobs:
+  static-site-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify static site files
+        run: |
+          test -f index.html
+          grep -q '</html>' index.html
